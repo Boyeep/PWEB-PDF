@@ -1,0 +1,6 @@
+CREATE TABLE mahasiswa (
+    nim CHAR(10) NOT NULL PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    prodi VARCHAR(60) NOT NULL,
+    angkatan SMALLINT NOT NULL
+);

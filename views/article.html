@@ -1,0 +1,50 @@
+<article class="ruanglapor-article" lang="id">
+    <h1>Membuat Laporan PDF dengan PHP, MySQL, dan FPDF</h1>
+    <p>Saat daftar mahasiswa perlu dibagikan, saya ingin hasil pencarian di web bisa langsung dijadikan dokumen. Untuk itu, saya membuat <strong>RuangLapor</strong>, dasbor kecil yang mengubah hasil filter nama, NIM, program studi, dan angkatan menjadi PDF berukuran A4.</p>
+    <p><a href="/">Coba RuangLapor</a> · <a href="/laporan.pdf">Buka contoh PDF</a> · <a href="https://github.com/Boyeep/PWEB-PDF">Lihat kode di GitHub</a></p>
+    <figure>
+        <img src="/assets/blog/dasbor.webp" width="1440" height="950" alt="Dasbor RuangLapor dengan filter mahasiswa, tabel hasil, dan cuplikan PDF" decoding="async">
+        <figcaption>Filter ada di atas daftar mahasiswa. Cuplikan dokumen dan tombol ekspor tampil di sampingnya pada layar lebar.</figcaption>
+    </figure>
+
+    <h2>Menyiapkan data mahasiswa</h2>
+    <p>Saya menyimpan empat kolom di tabel <code>mahasiswa</code>. NIM disimpan sebagai teks supaya format identitasnya tetap utuh, termasuk jika memiliki nol di depan. Kolom lain menyimpan nama, program studi, dan tahun angkatan.</p>
+    <pre><code>CREATE TABLE mahasiswa (
+    nim CHAR(10) NOT NULL PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    prodi VARCHAR(60) NOT NULL,
+    angkatan SMALLINT NOT NULL
+);</code></pre>
+    <p>Di MySQL, skema dan data contoh bisa diimpor dari direktori <code>database/</code>. Saat koneksi MySQL belum disetel, demo membuat basis data SQLite di memori dan mengisinya dengan 48 data fiktif. Kedua mode menggunakan PDO dan menjalankan query dengan parameter terikat.</p>
+
+    <h2>Menggunakan filter yang sama di web dan PDF</h2>
+    <p>Formulir menggunakan metode <code>GET</code>, jadi pilihan filter ikut tersimpan di URL. Server membaca parameter tersebut dan menerapkannya lewat fungsi <code>findStudents()</code>. Saat tautan PDF dibuka, fungsi yang sama menjalankan pencarian lagi.</p>
+    <pre><code>$query = $db-&gt;prepare(
+    'SELECT nim, nama, prodi, angkatan FROM mahasiswa'
+    . $where . ' ORDER BY nim'
+);
+$query-&gt;execute($values);</code></pre>
+    <p>Kondisi SQL berasal dari potongan yang ditentukan di kode. Nilai pencarian, prodi, dan angkatan diberikan lewat <code>execute()</code>. Tabel di web menampilkan tujuh baris per halaman. PDF berisi seluruh hasil filter dalam urutan NIM.</p>
+
+    <h2>Menyusun dokumen A4 dengan FPDF</h2>
+    <p>Saya memasang FPDF lewat Composer dan membuat kelas <code>StudentReport</code>. Metode <code>Header()</code> mencetak judul, ringkasan filter, dan kepala tabel. Metode <code>Footer()</code> menampilkan nomor halaman. Keduanya dijalankan oleh FPDF setiap kali halaman dibuat.</p>
+    <p>Sebelum mencetak baris, kelas laporan menghitung tinggi baris dari jumlah baris teks yang diperlukan. Nama atau program studi yang panjang dapat turun ke baris berikutnya di sel yang sama. Jika ruang tersisa kurang, laporan pindah halaman sebelum mencetak baris tersebut.</p>
+    <figure>
+        <img src="/assets/blog/hasil-pdf.webp" width="794" height="1123" alt="Halaman pertama PDF Daftar Mahasiswa dengan ringkasan filter dan nomor halaman" loading="lazy" decoding="async">
+        <figcaption>Halaman pertama dari laporan lengkap. Kepala tabel dicetak kembali pada halaman lanjutan.</figcaption>
+    </figure>
+
+    <h2>Membuka atau mengunduh laporan</h2>
+    <p>Kedua tombol memakai rute <code>/laporan.pdf</code>. FPDF menerima <code>I</code> untuk menampilkan dokumen di penampil PDF peramban atau <code>D</code> untuk menawarkan unduhan. Tautan unduhan menambahkan parameter <code>unduh=1</code>.</p>
+    <pre><code>$pdf = new StudentReport($filters, $total, $source);
+$pdf-&gt;writeStudents($students);
+$pdf-&gt;Output($download ? 'D' : 'I', $filename);</code></pre>
+    <p>Coba <a href="/?prodi=Informatika&amp;angkatan=2025">filter Informatika angkatan 2025</a>, lalu buka PDF dari dasbor. Jumlah data di ringkasan PDF dan daftar mahasiswa akan sama. Jika hasil filter kosong, PDF tetap bisa dibuat dan menampilkan pesan bahwa data tidak ditemukan.</p>
+
+    <h2>Dokumentasi</h2>
+    <ul>
+        <li><a href="https://www.fpdf.org/en/tutorial/tuto2.htm">FPDF: kepala halaman, kaki halaman, dan perpindahan halaman</a></li>
+        <li><a href="https://www.fpdf.org/en/doc/output.htm">FPDF: mode keluaran dokumen</a></li>
+        <li><a href="https://www.php.net/manual/en/pdo.prepared-statements.php">PHP: prepared statement dengan PDO</a></li>
+    </ul>
+</article>
