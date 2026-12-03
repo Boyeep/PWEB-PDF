@@ -2,7 +2,7 @@
 
 Dasbor laporan mahasiswa dengan PHP, PDO, dan FPDF. Cari nama atau NIM, filter berdasarkan program studi dan angkatan, lalu buka atau unduh semua hasil filter sebagai PDF A4.
 
-[Demo](https://pweb-pdf.vercel.app/) · [Blog](https://pweb-pdf.vercel.app/blog) · [HTML siap tempel ke Blogger](docs/blogspot.html)
+[Demo](https://pweb-pdf-iota.vercel.app/) · [Blog](https://pweb-pdf-iota.vercel.app/blog) · [HTML siap tempel ke Blogger](docs/blogspot.html)
 
 ## Menjalankan secara lokal
 
